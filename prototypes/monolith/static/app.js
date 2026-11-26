@@ -50,7 +50,8 @@ async function loadDay() {
     .join("");
   const list = await getJson(`${CFG.api}/bookings?date=${day}`);
   $("bookings").innerHTML = list.length
-    ? list.map((b) => `<li><span class="grow">${b.start} · ${esc(b.room)} · ${esc(b.name)}</span></li>`).join("")
+    ? list.map((b) => `<li><span class="grow">${b.start} · ${esc(b.room)} · ${esc(b.name)}</span>
+        <button type="button" class="cancel" data-id="${b.id}">Cancel</button></li>`).join("")
     : `<li class="empty">No bookings yet.</li>`;
 }
 
@@ -93,6 +94,21 @@ async function book(event) {
   await loadFeed();
 }
 
+// Extension: cancel a booking. The slot turns green again.
+async function cancel(id) {
+  const res = await fetch(`${CFG.api}/bookings/${id}`, { method: "DELETE" });
+  const data = await res.json();
+  if (res.ok) {
+    const c = data.confirmation;
+    if (c.delivered) show("ok", c.message);
+    else show("warn", `${c.message} (The confirmation feed is down: it will not list this cancellation.)`);
+  } else {
+    show("bad", data.detail);
+  }
+  await loadDay();
+  await loadFeed();
+}
+
 function setDay(day) {
   $("day").value = day;
   $("date").value = day;
@@ -107,6 +123,10 @@ async function start() {
   await loadFeed();
   $("day").addEventListener("change", async () => { setDay($("day").value); await loadDay(); });
   $("form").addEventListener("submit", book);
+  $("bookings").addEventListener("click", (e) => {
+    const b = e.target.closest("button.cancel");
+    if (b) cancel(b.dataset.id);
+  });
   $("grid").addEventListener("click", (e) => {
     const b = e.target.closest(".slot.free");
     if (!b) return;

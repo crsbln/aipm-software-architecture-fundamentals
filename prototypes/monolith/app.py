@@ -62,9 +62,11 @@ def init_db() -> None:
             -- for the same room, date and start time.
             CREATE UNIQUE INDEX IF NOT EXISTS one_booking_per_slot
                 ON bookings(room_id, date, start);
+            -- Extension (cancel): booking_id is a plain number here, not a
+            -- foreign key, so a confirmation outlives a cancelled booking.
             CREATE TABLE IF NOT EXISTS confirmations (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                booking_id INTEGER NOT NULL REFERENCES bookings(id),
+                booking_id INTEGER NOT NULL,
                 message TEXT NOT NULL, created_at TEXT NOT NULL);
             """
         )
@@ -158,6 +160,30 @@ def create_booking(b: BookingIn):
                     "room": room["name"], "date": day, "start": b.start},
         "confirmation": {"message": message, "delivered": True},
     }
+
+
+@app.delete("/api/bookings/{booking_id}")
+def cancel_booking(booking_id: int):
+    """Extension: cancel a booking. The slot becomes free again and the
+    cancellation is confirmed in the same transaction."""
+    with connect() as con:
+        row = con.execute(
+            "SELECT b.id, b.name, b.room_id, r.name AS room, b.date, b.start"
+            " FROM bookings b JOIN rooms r ON r.id = b.room_id WHERE b.id = ?",
+            (booking_id,),
+        ).fetchone()
+        if row is None:
+            raise HTTPException(404, "This booking does not exist (any more).")
+        booking = dict(row)
+        con.execute("DELETE FROM bookings WHERE id = ?", (booking_id,))
+        message = (f"Cancelled: {booking['room']} on {booking['date']}"
+                   f" at {booking['start']} for {booking['name']}.")
+        con.execute(
+            "INSERT INTO confirmations (booking_id, message, created_at) VALUES (?, ?, ?)",
+            (booking_id, message, now()),
+        )
+    return {"cancelled": booking,
+            "confirmation": {"message": message, "delivered": True}}
 
 
 @app.get("/api/confirmations")

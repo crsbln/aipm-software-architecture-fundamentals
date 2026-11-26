@@ -175,6 +175,29 @@ def create_booking(b: BookingIn):
             "confirmation": {"message": message, "delivered": answer is not None}}
 
 
+@app.delete("/api/bookings/{booking_id}")
+def cancel_booking(booking_id: int):
+    """Extension: cancel a booking. The booking API frees the slot in its
+    own data, then tells the notification service with a second event."""
+    with connect() as con:
+        row = con.execute(
+            "SELECT b.id, b.name, b.room_id, r.name AS room, b.date, b.start"
+            " FROM bookings b JOIN rooms r ON r.id = b.room_id WHERE b.id = ?",
+            (booking_id,),
+        ).fetchone()
+        if row is None:
+            raise HTTPException(404, "This booking does not exist (any more).")
+        booking = dict(row)
+        con.execute("DELETE FROM bookings WHERE id = ?", (booking_id,))
+    # The cancellation is saved (committed) BEFORE we call the other service.
+    answer = notify("booking.cancelled", booking)
+    message = (answer or {}).get(
+        "message", f"Cancelled: {booking['room']} on {booking['date']}"
+                   f" at {booking['start']} for {booking['name']}.")
+    return {"cancelled": booking,
+            "confirmation": {"message": message, "delivered": answer is not None}}
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "component": "booking-api"}

@@ -59,6 +59,8 @@ class Event(BaseModel):
 
 TEMPLATES = {
     "booking.confirmed": "Confirmed: {room} on {date} at {start} for {name}.",
+    # Extension (cancel): the only change this service needed.
+    "booking.cancelled": "Cancelled: {room} on {date} at {start} for {name}.",
 }
 
 app = FastAPI(title="Room booking - notification API")

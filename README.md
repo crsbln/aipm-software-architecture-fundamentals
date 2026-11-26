@@ -103,6 +103,28 @@ The modules build on each other in order.
 | [**assets**](assets/) | Local illustrations used by the modules and session handout. |
 | [**templates**](templates/) | Reusable templates for product briefs, architecture notes, and ADRs. |
 
+## My work
+
+Done as a delegated pass by Claude Code on 2026-11-26; owner review pending.
+The workshop is a group activity: the solo parts are complete, the group and
+live-session parts (presenting, peer review) are marked as not possible.
+
+| File / Folder | What it is |
+|---|---|
+| [architecture-brief-shopify.md](architecture-brief-shopify.md) | Deliverable 1: Shopify architecture snapshot (storefront and checkout), 7 public sources, evidence matrix, AI challenge, three risks |
+| [ai-challenge-shopify.md](ai-challenge-shopify.md) | Raw answer of the local AI model used to challenge the snapshot (handout Part 4) |
+| [prototype-brief.md](prototype-brief.md) | Deliverable 2: the shared brief, five acceptance criteria and the test evidence for both variants |
+| [prototypes/monolith/](prototypes/monolith/) | Deliverable 3: the monolith (1 process, FastAPI + SQLite + plain HTML/JS) |
+| [prototypes/multi-service/](prototypes/multi-service/) | Deliverable 4: the multi-service version (frontend, booking API, notification API, two databases) |
+| [prototypes/tests/](prototypes/tests/) | 20 automatic tests: the five criteria against both variants, multi-service failure and ownership checks, the cancel extension |
+| [architecture-comparison.md](architecture-comparison.md) | Handout Part 8: trace one booking, risk table, comparison table, the extension |
+| [adr-001-start-as-monolith.md](adr-001-start-as-monolith.md) | Deliverable 5: the ADR (start as a monolith, extract notifications on measured triggers) |
+| [presentation-outline.md](presentation-outline.md) | Handout Part 10: five slides, speaker notes, evidence quality review |
+| [lesson-activities.md](lesson-activities.md) | Activities and check questions of lessons 01 to 07 |
+
+Run and test: see [prototypes/README.md](prototypes/README.md) (`uv sync`, then
+`uv run pytest`: 20 passed on 2026-11-26).
+
 ## Getting Started
 
 No Python environment is required for this repository.
