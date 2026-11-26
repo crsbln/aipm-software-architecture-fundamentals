@@ -17,3 +17,9 @@ exports/
 *.key
 *.pptx
 *.pdf
+
+# Prototype runtime data (SQLite files are recreated on start)
+prototypes/**/data/
+prototypes/.venv/
+__pycache__/
+.pytest_cache/

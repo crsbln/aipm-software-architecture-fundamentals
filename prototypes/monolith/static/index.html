@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room booking</title>
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Room booking</h1>
+    <span id="variant" class="variant"></span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Pick a day</h2>
+      <input type="date" id="day">
+      <div id="grid" class="grid" aria-live="polite"></div>
+      <p class="hint">Green = free. Click a free slot to fill the form.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Book a room</h2>
+      <form id="form">
+        <label>Your name <input id="name" maxlength="60" required></label>
+        <label>Room <select id="room" required></select></label>
+        <label>Date <input type="date" id="date" required></label>
+        <label>Time <select id="start" required></select></label>
+        <button type="submit">Book</button>
+      </form>
+      <div id="message" class="message" role="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>Bookings on this day</h2>
+      <ul id="bookings" class="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Confirmations</h2>
+      <ul id="feed" class="list"></ul>
+    </section>
+  </main>
+
+  <script src="static/config.js"></script>
+  <script src="static/app.js"></script>
+</body>
+</html>
